@@ -42,6 +42,28 @@ example : (p ⇒ q).subst (fun n => if n = 0 then q ⋏ r else atom n) = (q ⋏ 
 
 example : (p ⇒ q).eval (· = 1) ∧ ¬ (p ⇒ q).eval (· = 0) := by simp [eval]
 
+-- Atoms, falsity and connectives are counted.
+example : (p ⋏ ∼q).size = 5 ∧ (bot : Formula ℕ).size = 1 := by decide
+
+example : (p ⋎ (q ⋎ r)).disjuncts = [p, q ⋎ r] ∧ (p ⋏ (q ⋎ r)).disjuncts = [] := by decide
+
+/-! ## Atoms of a multiset of formulas -/
+
+-- In `p ⇒ q, r` the atom `p` is negative, and the other two are positive.
+example : signedAtomsOf true {p ⇒ q, r} = {1, 2} ∧ signedAtomsOf false {p ⇒ q, r} = {0} ∧
+    atomsOf {p ⇒ q, r} = {0, 1, 2} := by
+  refine ⟨by ext x; simp [signedAtomsOf, signedAtoms], by ext x; simp [signedAtomsOf, signedAtoms],
+    ?_⟩
+  ext x
+  simp only [atomsOf, atoms, Multiset.insert_eq_cons, Multiset.mem_cons, Multiset.mem_singleton,
+    exists_eq_or_imp, exists_eq_left, Set.mem_ofPred_eq, Set.mem_union, Set.mem_singleton_iff,
+    Set.mem_insert_iff, or_assoc]
+
+-- The atoms are those with one of the two signs, and those of the single formulas.
+example (Γ : Multiset (Formula ℕ)) :
+    atomsOf Γ = signedAtomsOf true Γ ∪ signedAtomsOf false Γ ∧ atomsOf Γ = ⋃ A ∈ Γ, A.atoms := by
+  constructor <;> ext x <;> simp [atomsOf, signedAtomsOf, atoms_eq, and_or_left, exists_or]
+
 /-! ## The calculi have no structural rules built in -/
 
 -- The rules act on one occurrence. A height of 0 allows only axioms, and the axioms are for atoms.
@@ -82,6 +104,80 @@ example : ¬ G3c 1 {p ⋏ q} {p ⋏ q} := by
     | orL | impL => simpa using (Multiset.singleton_eq_cons_iff _).1 hΓ.symm
     | orR | impR => simpa using (Multiset.singleton_eq_cons_iff _).1 hΔ.symm
   exact main h rfl rfl
+
+/-! ## Derivation trees of the classical calculus -/
+
+section Trees
+
+/-- A tree with two branches, for `p ⋎ q ⇒ q ⋎ p`. -/
+def orTree : G3c.Tree {p ⋎ q} {q ⋎ p} :=
+  .orL (Γ := 0) (.orR (.ax (p := 0) (by simp) (by simp))) (.orR (.ax (p := 1) (by simp) (by simp)))
+
+/-- The same with the implication introduced below one more branch, so that the branches have
+different heights: `p ⋎ q ⇒ q ⋎ p` and `∼⊥`. -/
+def unevenTree : G3c.Tree 0 {(p ⋎ q ⇒ q ⋎ p) ⋏ ∼(bot : Formula ℕ)} :=
+  .andR (Δ := 0) (.impR orTree) (.impR (.botL (by simp)))
+
+-- The higher branch counts. The other one has height 1.
+example : orTree.height = 2 ∧ unevenTree.height = 4 := by decide
+
+example : G3c 4 0 {(p ⋎ q ⇒ q ⋎ p) ⋏ ∼(bot : Formula ℕ)} :=
+  G3c.iff_exists_tree.2 ⟨unevenTree, le_rfl⟩
+
+-- The five sequents of the first tree.
+example : orTree.sequents = {({p ⋎ q}, {q ⋎ p}), ({p}, {q ⋎ p}), ({p}, {q, p}), ({q}, {q ⋎ p}),
+    ({q}, {q, p})} := by
+  ext s
+  simp only [orTree, G3c.Tree.sequents, Set.mem_insert_iff, Set.mem_union, Set.mem_singleton_iff]
+  exact or_congr_right or_assoc
+
+-- The end sequent is among the sequents, and all of them are derivable.
+theorem sequents_derivable {Γ Δ : Multiset (Formula ℕ)} (t : G3c.Tree Γ Δ) :
+    (Γ, Δ) ∈ t.sequents ∧ ∀ s ∈ t.sequents, G3c.Derivable s.1 s.2 := by
+  refine ⟨by cases t <;> simp [G3c.Tree.sequents], ?_⟩
+  induction t with
+  | ax h h' => rintro _ rfl; exact G3c.derivable_iff_nonempty_tree.2 ⟨.ax h h'⟩
+  | botL h => rintro _ rfl; exact G3c.derivable_iff_nonempty_tree.2 ⟨.botL h⟩
+  | andL t ih =>
+    rintro _ (rfl | hs)
+    exacts [G3c.derivable_iff_nonempty_tree.2 ⟨.andL t⟩, ih _ hs]
+  | orR t ih =>
+    rintro _ (rfl | hs)
+    exacts [G3c.derivable_iff_nonempty_tree.2 ⟨.orR t⟩, ih _ hs]
+  | impR t ih =>
+    rintro _ (rfl | hs)
+    exacts [G3c.derivable_iff_nonempty_tree.2 ⟨.impR t⟩, ih _ hs]
+  | andR t t' ih ih' =>
+    rintro _ (rfl | hs | hs)
+    exacts [G3c.derivable_iff_nonempty_tree.2 ⟨.andR t t'⟩, ih _ hs, ih' _ hs]
+  | orL t t' ih ih' =>
+    rintro _ (rfl | hs | hs)
+    exacts [G3c.derivable_iff_nonempty_tree.2 ⟨.orL t t'⟩, ih _ hs, ih' _ hs]
+  | impL t t' ih ih' =>
+    rintro _ (rfl | hs | hs)
+    exacts [G3c.derivable_iff_nonempty_tree.2 ⟨.impL t t'⟩, ih _ hs, ih' _ hs]
+
+end Trees
+
+/-! ## The parts of the proof searches -/
+
+-- Each element is taken out once, and the rest keeps its order.
+example : splits [1, 2, 3] = [(1, [2, 3]), (2, [1, 3]), (3, [1, 2])] ∧
+    splits ([] : List ℕ) = [] := by
+  decide
+
+example : G3c.listSize [p ⋏ q, r] = 4 ∧ G3i.listWeight [p ⋏ q, r] = 8 ∧
+    G3i.weight (p ⋎ q) = 5 ∧ G3i.weight (p ⇒ q) = 5 := by decide
+
+-- The last two arguments are the atoms on the left and on the right that are done with. The atom
+-- `p` on the left closes the sequent if it is on the right, and otherwise joins the countermodel.
+example : G3c.refuteAux 3 [p] [] [1] [0] = none ∧ G3c.refuteAux 3 [p] [] [1] [2] = some [0, 1] := by
+  decide
+
+-- Too small a bound says nothing: with it `p` alone on the right seems to be derivable, and in the
+-- intuitionistic search `p ⇒ p` does not.
+example : G3c.refuteAux 0 [] [p] [] [] = none ∧ G3c.refute [] [p] = some [] ∧
+    G3i.searchAux 1 [] (p ⇒ p) = false ∧ G3i.search [] (p ⇒ p) = true := by decide
 
 /-! ## Both calculi are consistent, and they differ -/
 
@@ -182,7 +278,37 @@ example : ¬ G3i.Derivable {p, p ⇒ q, (p ⇒ q).subst (Function.update atom 0 
     (atom 3) := by
   decide
 
+-- For two sided sequents: `∼p` is an interpolant for `p ⇒ p` if the `p` on the right belongs to the
+-- first part and the `p` on the left to the second. The atom `p` itself is none, and `p ⋏ q` is
+-- none between `p ⋏ q` and `q`.
+example : G3c.Interpolant (∼p) 0 {p} {p} 0 ∧ ¬ G3c.Interpolant p 0 {p} {p} 0 ∧
+    ¬ G3c.Interpolant (p ⋏ q) {p ⋏ q} 0 0 {q} := by
+  refine ⟨⟨by decide, by decide, ?_, ?_⟩, fun h => absurd h.right (by decide), fun h => ?_⟩
+  · intro b; cases b <;> simp [signedAtoms]
+  · intro b; cases b <;> simp [signedAtoms]
+  · have := h.atoms_right true (show 0 ∈ _ by simp [signedAtoms])
+    simp [signedAtoms] at this
+
 /-! ## Separation -/
+
+-- Every axiom scheme contains its connective and an implication, and no other connectives of its
+-- own. All instances are intuitionistic laws.
+example {c : Connective} {A : Formula ℕ} (h : IntAxiom c A) :
+    c ∈ A.connectives ∧ .imp ∈ A.connectives ∧ G3i.Derivable 0 A := by
+  refine ⟨by cases h <;> simp [connectives], by cases h <;> simp [connectives], ?_⟩
+  have := NaturalDeduction.of_intAxiom (cl := False) (Γ := {A | A ∈ (0 : Multiset (Formula ℕ))}) h
+  exact naturalDeduction_iff_g3i.1 this
+
+example : IntAxiom .and (p ⋏ q ⇒ p) ∧ ¬ IntAxiom .imp (p ⋏ q ⇒ p) ∧ ¬ IntAxiom .and (p ⇒ p ⋏ p) :=
+  ⟨.andE₁ p q, nofun, nofun⟩
+
+-- Peirce's law with compound formulas, and a formula that only looks like it.
+example : (((p ⋏ q) ⇒ r) ⇒ (p ⋏ q)) ⇒ (p ⋏ q) ∈ peirceAxioms ∧
+    ((p ⇒ r) ⇒ q) ⇒ q ∉ peirceAxioms := by
+  refine ⟨⟨_, _, rfl⟩, ?_⟩
+  rintro ⟨A, B, h⟩
+  simp only [imp.injEq] at h
+  exact absurd (h.1.1.1.trans h.2.symm) (by decide)
 
 /-- truth values with all atoms true and every conjunction false -/
 def readAnd : Formula ℕ → Prop
@@ -228,5 +354,41 @@ example : ∃ (t : Term [] (p ⇒ p)) (B : Formula ℕ), B ∈ t.formulas ∧
     ¬ ∃ C ∈ [p ⇒ p], B.Subformula C :=
   ⟨.lam (.app (.lam (.var (.succ .zero))) (.lam (.var .zero) : Term [p] (q ⇒ q))), q ⇒ q,
     by simp [Term.formulas], by simp [Subformula]⟩
+
+-- Renaming shifts the open assumption and leaves the discharged one alone.
+example : (Term.lam (.app (.var (.succ .zero)) (.var .zero)) : Term [p ⇒ q] (p ⇒ q)).rename
+      (Δ := [r, p ⇒ q]) (fun _ => .succ) =
+    .lam (.app (.var (.succ (.succ .zero))) (.var .zero)) := rfl
+
+-- `inst` replaces the first assumption, and the second one becomes the first.
+example (s : Term [p] (p ⇒ q)) :
+    (Term.app (.var .zero) (.var (.succ .zero)) : Term [p ⇒ q, p] q).inst s =
+      .app s (.var .zero) := rfl
+
+-- A substitution does not capture: the open assumption `q` that is put in below an introduction
+-- does not become the assumption that is discharged there.
+example : let result := (Term.lam (.var (.succ .zero)) : Term [q, q] (q ⇒ q)).inst (.var .zero)
+    result = .lam (.var (.succ .zero)) ∧ result ≠ .lam (.var .zero) :=
+  ⟨rfl, nofun⟩
+
+-- The two parts of a detour under an introduction, as `Step.subst` needs it: first substitute and
+-- then remove the detour, or the other way round.
+example (t : Term [p, q] r) (s : Term [q] p) (u : Term [] q) :
+    (t.inst s).inst u =
+      (t.subst (Term.Sub.lift (Term.Sub.cons u fun _ => .var))).inst (s.inst u) := by
+  rw [Term.inst_subst_lift, Term.inst, Term.inst, Term.subst_subst]
+  congr 1
+  funext _ x
+  cases x <;> rfl
+
+example (t : Term [p] q) (s : Term [p] (p ⇒ q)) : (Term.var .zero : Term [p] p).IsNeutral ∧
+    (s.app (.var .zero)).IsNeutral ∧ ¬ t.lam.IsNeutral := ⟨trivial, trivial, id⟩
+
+-- The notion from the proof of strong normalisation: in the end every derivation is reducible.
+example : ∀ (A : Formula ℕ) {Γ : List (Formula ℕ)} (t : Term Γ A), Term.Reducible A t := by
+  intro A
+  induction A with
+  | atom | bot | and | or => exact fun t => t.stronglyNormalizing
+  | imp A B _ ih => exact fun t Δ ρ s _ => ih _
 
 end ProofTheory.Sanity

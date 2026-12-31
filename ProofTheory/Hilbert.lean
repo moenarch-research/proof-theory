@@ -142,6 +142,7 @@ namespace NaturalDeduction
 
 variable {cl : Prop} {Γ Γ' : Set (Formula α)} {A B C : Formula α}
 
+/-- More assumptions prove more. -/
 theorem mono (h : NaturalDeduction cl Γ C) (hΓ : Γ ⊆ Γ') : NaturalDeduction cl Γ' C := by
   induction h generalizing Γ' with
   | hyp h => exact hyp (hΓ h)
@@ -186,6 +187,7 @@ namespace Hilbert
 
 variable {Ax Ax' Γ Γ' : Set (Formula α)} {A B C : Formula α}
 
+/-- More axioms and more premises prove more. -/
 theorem mono (h : Hilbert Ax Γ C) (hAx : Ax ⊆ Ax') (hΓ : Γ ⊆ Γ') : Hilbert Ax' Γ' C := by
   induction h with
   | ax h => exact ax (hAx h)
@@ -466,10 +468,12 @@ section Equivalence
 
 variable {Γ : Set (Formula α)} {Γ₀ : Multiset (Formula α)} {C : Formula α}
 
+/-- What is derivable in the intuitionistic Hilbert system has a natural deduction. -/
 theorem Hilbert.toNaturalDeduction_int {K : Set Connective} {cl : Prop}
     (h : Hilbert (intAxioms K) Γ C) : NaturalDeduction cl Γ C :=
   h.toNaturalDeduction fun _ ⟨_, _, h⟩ => .of_intAxiom h
 
+/-- What is derivable in the classical Hilbert system has a classical natural deduction. -/
 theorem Hilbert.toNaturalDeduction_classical {K : Set Connective}
     (h : Hilbert (classicalAxioms K) Γ C) : NaturalDeduction True Γ C := by
   refine h.toNaturalDeduction ?_

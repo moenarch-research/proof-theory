@@ -162,6 +162,7 @@ theorem iff_exists_tree {n : ℕ} {Γ Δ : Multiset (Formula α)} :
     | orL _ _ ih ih' => exact .orL (ih.of_le (le_max_left ..)) (ih'.of_le (le_max_right ..))
     | impL _ _ ih ih' => exact .impL (ih.of_le (le_max_left ..)) (ih'.of_le (le_max_right ..))
 
+/-- A sequent is derivable in the classical calculus iff it has a derivation tree. -/
 theorem derivable_iff_nonempty_tree {Γ Δ : Multiset (Formula α)} :
     Derivable Γ Δ ↔ Nonempty (Tree Γ Δ) :=
   ⟨fun ⟨_, h⟩ => (iff_exists_tree.1 h).nonempty, fun ⟨t⟩ => ⟨_, iff_exists_tree.2 ⟨t, le_rfl⟩⟩⟩
@@ -275,6 +276,7 @@ theorem iff_exists_tree {n : ℕ} {Γ : Multiset (Formula α)} {C : Formula α} 
     | orL _ _ ih ih' => exact .orL (ih.of_le (le_max_left ..)) (ih'.of_le (le_max_right ..))
     | impL _ _ ih ih' => exact .impL (ih.of_le (le_max_left ..)) (ih'.of_le (le_max_right ..))
 
+/-- A sequent is derivable in the intuitionistic calculus iff it has a derivation tree. -/
 theorem derivable_iff_nonempty_tree {Γ : Multiset (Formula α)} {C : Formula α} :
     Derivable Γ C ↔ Nonempty (Tree Γ C) :=
   ⟨fun ⟨_, h⟩ => (iff_exists_tree.1 h).nonempty, fun ⟨t⟩ => ⟨_, iff_exists_tree.2 ⟨t, le_rfl⟩⟩⟩

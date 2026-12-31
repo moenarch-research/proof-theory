@@ -88,10 +88,12 @@ def Subformula (A : Formula α) : Formula α → Prop
   | or B C => A = B ⋎ C ∨ A.Subformula B ∨ A.Subformula C
   | imp B C => A = (B ⇒ C) ∨ A.Subformula B ∨ A.Subformula C
 
+/-- Every formula is a subformula of itself. -/
 @[refl]
 theorem Subformula.refl (A : Formula α) : A.Subformula A := by
   cases A <;> simp [Subformula]
 
+/-- A subformula of a subformula is a subformula. -/
 theorem Subformula.trans {A B C : Formula α} (hAB : A.Subformula B) (hBC : B.Subformula C) :
     A.Subformula C := by
   induction C with
@@ -158,10 +160,12 @@ theorem subst_congr {σ τ : α → Formula β} {A : Formula α} (h : ∀ p ∈ 
 theorem subst_atom (A : Formula α) : A.subst atom = A := by
   induction A <;> simp_all [subst]
 
+/-- Two substitutions one after the other are one substitution. -/
 theorem subst_subst {γ : Type*} (σ : α → Formula β) (τ : β → Formula γ) (A : Formula α) :
     (A.subst σ).subst τ = A.subst fun p => (σ p).subst τ := by
   induction A <;> simp_all [subst]
 
+/-- The atoms of `A.subst σ` are the atoms of the formulas `σ p` for the atoms `p` of `A`. -/
 theorem mem_atoms_subst {σ : α → Formula β} {A : Formula α} {q : β} :
     q ∈ (A.subst σ).atoms ↔ ∃ p ∈ A.atoms, q ∈ (σ p).atoms := by
   induction A with

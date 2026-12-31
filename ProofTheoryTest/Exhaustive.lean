@@ -113,6 +113,25 @@ example : ∀ A ∈ formulas1, G3i.Derivable 0 (∼∼A) ↔ G3c.Derivable 0 {A}
 -- The intuitionistic search agrees with truth in the Kripke models above.
 #guard (formulas2 ++ formulas3).all fun A => G3i.search [] A = kripkeValid A
 
+-- A step of the search without a choice, for a formula on the left with at most two connectives.
+-- All premises are smaller in the weight, and all are derivable exactly if the sequent is.
+#guard (formulas0 ++ formulas1 ++ formulas2).all fun A =>
+  [[], [atom 0], [atom 1 ⇒ atom 0]].all fun Γ => formulas0.all fun G =>
+    match G3i.reduce G Γ A with
+    | none => true
+    | some Γs => Γs.all (fun Γ' => G3i.listWeight Γ' < G3i.listWeight (A :: Γ)) &&
+        Γs.all (fun Γ' => kripkeValid (Γ'.foldr imp G)) == kripkeValid ((A :: Γ).foldr imp G)
+
+-- There is a step for every formula but an atom that is not the goal, an implication from an atom
+-- that is not there, and an implication from an implication.
+#guard (formulas0 ++ formulas1 ++ formulas2).all fun A => formulas0.all fun G =>
+  (G3i.reduce G [atom 1] A).isNone ==
+    match A with
+    | atom p => atom p != G
+    | atom p ⇒ _ => p != 1
+    | (_ ⇒ _) ⇒ _ => true
+    | _ => false
+
 -- The number of derivable formulas, as counted by the separate program.
 #guard formulas1.countP (G3i.search []) = 5
 #guard formulas2.countP (G3i.search []) = 111
