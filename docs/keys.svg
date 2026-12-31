@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 250" width="560" height="250" role="img" aria-label="Derivation tree. At the bottom: home or car, not home, therefore car. Above it one branch for home, which is contradictory, and one for car">
+<path d="M18 74H172M196 74H348" stroke="var(--accent)" stroke-width="1.5" fill="none"/>
+<path d="M396 146H546" stroke="var(--accent)" stroke-width="1.5" fill="none"/>
+<path d="M18 146H348M80 218H500" stroke="var(--ink)" stroke-width="1.5" fill="none"/>
+<text x="95" y="62" style="text-anchor:middle;fill:var(--accent);font-size:13px">the same on both sides</text>
+<text x="272" y="62" style="text-anchor:middle;fill:var(--accent);font-size:13px">a contradiction</text>
+<text x="471" y="134" style="text-anchor:middle;fill:var(--accent);font-size:13px">the same on both sides</text>
+<text x="95" y="96" style="text-anchor:middle;fill:var(--ink);font-size:15px">∼home, home ⊢ home</text>
+<text x="272" y="96" style="text-anchor:middle;fill:var(--ink);font-size:15px">⊥, home ⊢ car</text>
+<text x="183" y="136" style="text-anchor:middle;fill:var(--soft);font-size:13px">“not” on the left</text>
+<text x="183" y="168" style="text-anchor:middle;fill:var(--ink);font-size:15px">home, ∼home ⊢ car</text>
+<text x="471" y="168" style="text-anchor:middle;fill:var(--ink);font-size:15px">car, ∼home ⊢ car</text>
+<text x="290" y="208" style="text-anchor:middle;fill:var(--soft);font-size:13px">“or” on the left: two cases</text>
+<text x="290" y="240" style="text-anchor:middle;fill:var(--ink);font-size:15px">home ⋎ car, ∼home ⊢ car</text>
+</svg>

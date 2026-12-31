@@ -1,0 +1,26 @@
+name = "ProofTheory"
+version = "0.1.0"
+description = "Structural proof theory of propositional logic: cut-free sequent calculi, interpolation, proof search, separation and normalisation"
+keywords = ["logic", "proof theory", "sequent calculus", "cut elimination", "interpolation", "natural deduction"]
+homepage = "https://moenarch-research.github.io/proof-theory/"
+license = "Apache-2.0"
+licenseFiles = ["LICENSE"]
+defaultTargets = ["ProofTheory"]
+testDriver = "ProofTheoryTest"
+lintDriver = "batteries/runLinter"
+
+[leanOptions]
+autoImplicit = false
+relaxedAutoImplicit = false
+
+[[require]]
+name = "mathlib"
+scope = "leanprover-community"
+rev = "v4.37.1"
+
+[[lean_lib]]
+name = "ProofTheory"
+
+[[lean_lib]]
+name = "ProofTheoryTest"
+globs = ["ProofTheoryTest.+"]
