@@ -248,6 +248,8 @@ def Derivable (Γ : Multiset (Formula α)) (C : Formula α) : Prop :=
 
 namespace Derivable
 
+/-- Weakening and contraction: a derivable sequent stays derivable if formulas are added on the
+left, and the number of copies does not matter. -/
 theorem mono (h : Derivable Γ C) (hΓ : Γ ⊆ Γ') : Derivable Γ' C :=
   h.imp fun _ h => h.mono hΓ
 
@@ -256,9 +258,11 @@ theorem weaken (A : Formula α) (h : Derivable Γ C) : Derivable (A ::ₘ Γ) C 
 
 theorem botL (h : bot ∈ Γ) : Derivable Γ C := ⟨0, .botL h⟩
 
+/-- The left rule for conjunction can be inverted. -/
 theorem andL_iff : Derivable ((A ⋏ B) ::ₘ Γ) C ↔ Derivable (A ::ₘ B ::ₘ Γ) C :=
   ⟨fun ⟨n, h⟩ => ⟨n, h.andL_inv⟩, fun ⟨n, h⟩ => ⟨n + 1, h.andL⟩⟩
 
+/-- The left rule for disjunction can be inverted. -/
 theorem orL_iff :
     Derivable ((A ⋎ B) ::ₘ Γ) C ↔ Derivable (A ::ₘ Γ) C ∧ Derivable (B ::ₘ Γ) C :=
   ⟨fun ⟨n, h⟩ => ⟨⟨n, h.orL_inv₁⟩, n, h.orL_inv₂⟩, fun ⟨⟨n, h⟩, m, h'⟩ =>
@@ -273,6 +277,7 @@ theorem impL (h : Derivable ((A ⇒ B) ::ₘ Γ) A) (h' : Derivable (B ::ₘ Γ)
 theorem impL_inv₂ (h : Derivable ((A ⇒ B) ::ₘ Γ) C) : Derivable (B ::ₘ Γ) C :=
   h.imp fun _ => G3i.impL_inv₂
 
+/-- The right rule for conjunction can be inverted. -/
 theorem andR_iff : Derivable Γ (A ⋏ B) ↔ Derivable Γ A ∧ Derivable Γ B :=
   ⟨fun ⟨n, h⟩ => ⟨⟨n, h.andR_inv.1⟩, n, h.andR_inv.2⟩, fun ⟨⟨n, h⟩, m, h'⟩ =>
     ⟨_, .andR (h.of_le (n.le_max_left m)) (h'.of_le (n.le_max_right m))⟩⟩
@@ -283,6 +288,7 @@ theorem orR₁ (h : Derivable Γ A) : Derivable Γ (A ⋎ B) :=
 theorem orR₂ (h : Derivable Γ B) : Derivable Γ (A ⋎ B) :=
   let ⟨n, h⟩ := h; ⟨n + 1, h.orR₂⟩
 
+/-- The right rule for implication can be inverted. -/
 theorem impR_iff : Derivable Γ (A ⇒ B) ↔ Derivable (A ::ₘ Γ) B :=
   ⟨fun ⟨n, h⟩ => ⟨n, h.impR_inv⟩, fun ⟨n, h⟩ => ⟨n + 1, h.impR⟩⟩
 

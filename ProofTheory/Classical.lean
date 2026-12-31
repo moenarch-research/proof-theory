@@ -326,35 +326,44 @@ def Derivable (Γ Δ : Multiset (Formula α)) : Prop :=
 
 namespace Derivable
 
+/-- Weakening and contraction: a derivable sequent stays derivable if formulas are added on both
+sides, and the number of copies does not matter. -/
 theorem mono (h : Derivable Γ Δ) (hΓ : Γ ⊆ Γ') (hΔ : Δ ⊆ Δ') : Derivable Γ' Δ' :=
   h.imp fun _ h => h.mono hΓ hΔ
 
 theorem botL (h : bot ∈ Γ) : Derivable Γ Δ := ⟨0, .botL h⟩
 
+/-- The left rule for conjunction can be inverted. -/
 theorem andL_iff : Derivable ((A ⋏ B) ::ₘ Γ) Δ ↔ Derivable (A ::ₘ B ::ₘ Γ) Δ :=
   ⟨fun ⟨n, h⟩ => ⟨n, h.andL_inv⟩, fun ⟨n, h⟩ => ⟨n + 1, h.andL⟩⟩
 
+/-- The left rule for disjunction can be inverted. -/
 theorem orL_iff :
     Derivable ((A ⋎ B) ::ₘ Γ) Δ ↔ Derivable (A ::ₘ Γ) Δ ∧ Derivable (B ::ₘ Γ) Δ :=
   ⟨fun ⟨n, h⟩ => ⟨⟨n, h.orL_inv₁⟩, n, h.orL_inv₂⟩, fun ⟨⟨n, h⟩, m, h'⟩ =>
     ⟨_, .orL (h.of_le (n.le_max_left m)) (h'.of_le (n.le_max_right m))⟩⟩
 
+/-- The left rule for implication can be inverted. -/
 theorem impL_iff :
     Derivable ((A ⇒ B) ::ₘ Γ) Δ ↔ Derivable Γ (A ::ₘ Δ) ∧ Derivable (B ::ₘ Γ) Δ :=
   ⟨fun ⟨n, h⟩ => ⟨⟨n, h.impL_inv₁⟩, n, h.impL_inv₂⟩, fun ⟨⟨n, h⟩, m, h'⟩ =>
     ⟨_, .impL (h.of_le (n.le_max_left m)) (h'.of_le (n.le_max_right m))⟩⟩
 
+/-- The right rule for conjunction can be inverted. -/
 theorem andR_iff :
     Derivable Γ ((A ⋏ B) ::ₘ Δ) ↔ Derivable Γ (A ::ₘ Δ) ∧ Derivable Γ (B ::ₘ Δ) :=
   ⟨fun ⟨n, h⟩ => ⟨⟨n, h.andR_inv₁⟩, n, h.andR_inv₂⟩, fun ⟨⟨n, h⟩, m, h'⟩ =>
     ⟨_, .andR (h.of_le (n.le_max_left m)) (h'.of_le (n.le_max_right m))⟩⟩
 
+/-- The right rule for disjunction can be inverted. -/
 theorem orR_iff : Derivable Γ ((A ⋎ B) ::ₘ Δ) ↔ Derivable Γ (A ::ₘ B ::ₘ Δ) :=
   ⟨fun ⟨n, h⟩ => ⟨n, h.orR_inv⟩, fun ⟨n, h⟩ => ⟨n + 1, h.orR⟩⟩
 
+/-- The right rule for implication can be inverted. -/
 theorem impR_iff : Derivable Γ ((A ⇒ B) ::ₘ Δ) ↔ Derivable (A ::ₘ Γ) (B ::ₘ Δ) :=
   ⟨fun ⟨n, h⟩ => ⟨n, h.impR_inv⟩, fun ⟨n, h⟩ => ⟨n + 1, h.impR⟩⟩
 
+/-- Falsity on the right can be left out. -/
 theorem botR_iff : Derivable Γ (bot ::ₘ Δ) ↔ Derivable Γ Δ :=
   ⟨fun ⟨n, h⟩ => ⟨n, h.botR_inv⟩, fun ⟨n, h⟩ => ⟨n, h.weakenR _⟩⟩
 

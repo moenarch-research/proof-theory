@@ -55,6 +55,7 @@ theorem Var.mem {Γ : List (Formula α)} {A : Formula α} (x : Var Γ A) : A ∈
   | zero => exact List.mem_cons_self
   | succ _ ih => exact List.mem_cons_of_mem _ ih
 
+/-- There is a position for `A` in `Γ` iff `A` belongs to `Γ`. -/
 theorem nonempty_var_iff {Γ : List (Formula α)} {A : Formula α} : Nonempty (Var Γ A) ↔ A ∈ Γ := by
   refine ⟨fun ⟨x⟩ => x.mem, fun h => ?_⟩
   induction Γ with
@@ -150,6 +151,7 @@ theorem rename_subst (σ : Sub Γ Δ) (ρ : Ren Δ Θ) (t : Term Γ A) :
     | succ x => simp only [Sub.lift, rename_rename]; rfl
   | app _ _ ih ih' => simp only [rename, subst, ih, ih']
 
+/-- Two substitutions one after the other are one substitution. -/
 theorem subst_subst (σ : Sub Γ Δ) (τ : Sub Δ Θ) (t : Term Γ A) :
     (t.subst σ).subst τ = t.subst fun _ x => (σ x).subst τ := by
   induction t generalizing Δ Θ with
@@ -163,6 +165,7 @@ theorem subst_subst (σ : Sub Γ Δ) (τ : Sub Δ Θ) (t : Term Γ A) :
     | succ x => simp only [Sub.lift, subst_rename, rename_subst]
   | app _ _ ih ih' => simp only [subst, ih, ih']
 
+/-- To put every assumption in its own place changes nothing. -/
 theorem subst_var (t : Term Γ A) : t.subst (fun _ => var) = t := by
   induction t with
   | var => rfl
@@ -214,6 +217,7 @@ def IsNormal (t : Term Γ A) : Prop := ∀ s, ¬ Step t s
 /-- A derivation is strongly normalising if every sequence of steps from it comes to an end. -/
 def StronglyNormalizing (t : Term Γ A) : Prop := Acc (fun s t => Step t s) t
 
+/-- A step stays a step when the assumptions are renamed. -/
 theorem Step.rename (ρ : Ren Γ Δ) {t s : Term Γ A} (h : Step t s) :
     Step (t.rename ρ) (s.rename ρ) := by
   induction h generalizing Δ with
@@ -222,6 +226,7 @@ theorem Step.rename (ρ : Ren Γ Δ) {t s : Term Γ A} (h : Step t s) :
   | appL _ _ ih => exact .appL _ (ih _)
   | appR _ _ ih => exact .appR _ (ih _)
 
+/-- A step stays a step when derivations are put in the place of the assumptions. -/
 theorem Step.subst (σ : Sub Γ Δ) {t s : Term Γ A} (h : Step t s) :
     Step (t.subst σ) (s.subst σ) := by
   induction h generalizing Δ with
@@ -263,6 +268,7 @@ theorem StronglyNormalizing.of_rename (ρ : Ren Γ Δ) {t : Term Γ A}
   induction h generalizing t with
   | intro s _ ih => subst hs; exact ⟨_, fun t' h => ih _ (h.rename ρ) rfl⟩
 
+/-- Renaming the assumptions keeps strong normalisation. -/
 theorem StronglyNormalizing.rename (ρ : Ren Γ Δ) {t : Term Γ A} (h : StronglyNormalizing t) :
     StronglyNormalizing (t.rename ρ) := by
   induction h with
